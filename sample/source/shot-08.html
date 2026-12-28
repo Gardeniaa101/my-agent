@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가상 자료 - 전자영수증 08</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 390px; height: 844px; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: #eef1f5;
+  color: #1f2933;
+  -webkit-font-smoothing: antialiased;
+}
+.banner {
+  height: 104px;
+  background: #fff1cc;
+  border-bottom: 2px solid #d99b00;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.banner-main {
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #7a4b00;
+}
+.banner-sub {
+  font-size: 12.5px;
+  color: #7a5a12;
+}
+.screen {
+  height: 740px;
+  padding: 18px;
+  overflow: hidden;
+}
+.card {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+  padding: 24px;
+  overflow: hidden;
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.doc-type {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #64748b;
+}
+.status {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.status.approve { background: #e7f6ec; color: #166534; }
+.status.cancel { background: #fee2e2; color: #b91c1c; }
+.status.before { background: #fef3c7; color: #92400e; }
+.amount-main {
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 800;
+  margin-top: 16px;
+  letter-spacing: -0.5px;
+}
+.amount-main.cancel { color: #b91c1c; }
+.amount-caption {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 2px;
+}
+.divider {
+  border-top: 2px dashed #cbd5e1;
+  margin: 18px 0 6px;
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  font-size: 14.5px;
+}
+.row .label { color: #64748b; flex: 0 0 auto; }
+.row .value {
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+.row .value.strong { font-weight: 800; font-size: 16px; }
+.row .value.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.3px;
+}
+.foot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #64748b;
+  text-align: center;
+}
+
+.coupon { border: 2px dashed #cbd5e1; }
+.coupon-stamp {
+  align-self: flex-start;
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #b45309;
+  border: 2px solid #f59e0b;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.coupon-title {
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 22px;
+  line-height: 1.25;
+}
+.coupon-sub {
+  font-size: 17px;
+  color: #334155;
+  margin-top: 8px;
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.list-sub { font-size: 12.5px; color: #64748b; }
+.date-group { margin-top: 14px; }
+.date-head {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #334155;
+  padding: 8px 0 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.date-head .dow { color: #64748b; font-weight: 600; }
+.row .time {
+  flex: 0 0 46px;
+  font-size: 13px;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+.row .merchant {
+  flex: 1 1 auto;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 0;
+}
+.row .amount {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.row .amount.neg { color: #b91c1c; }
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="banner-main">가상 자료</div>
+  <div class="banner-sub">테스트용 가상 화면 · 실제 앱 아님</div>
+</div>
+<div class="screen">
+  
+<div class="card">
+  <div class="card-top">
+    <span class="doc-type">전자영수증</span>
+    <span class="status approve">승인</span>
+  </div>
+  <div class="amount-main">9,000원</div>
+  <div class="amount-caption">결제 금액</div>
+  <div class="divider"></div>
+  <div class="row"><span class="label">일시</span><span class="value">2026.12.01 12:10</span></div>
+  <div class="row"><span class="label">가맹점</span><span class="value">한결김밥</span></div>
+  <div class="row"><span class="label">금액</span><span class="value strong">9,000원</span></div>
+  <div class="row"><span class="label">거래유형</span><span class="value">승인</span></div>
+  <div class="row"><span class="label">결제번호</span><span class="value mono">TEST-01</span></div>
+  <div class="row"><span class="label">업종</span><span class="value">음식점업</span></div>
+  <div class="foot">승인된 거래입니다.</div>
+</div>
+
+</div>
+</body>
+</html>

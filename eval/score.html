@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식대 청구 채점표</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #f4f6fb;
+    color: #1b2230;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  main { max-width: 1160px; margin: 0 auto; padding: 34px 22px 72px; }
+  header { margin-bottom: 22px; }
+  .eyebrow {
+    margin: 0 0 8px;
+    color: #2f5bea;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.25; letter-spacing: -.02em; }
+  .lead { margin: 0; color: #5d6678; font-size: 16px; max-width: 920px; }
+  .summary {
+    background: #fff;
+    border: 1px solid #d9dde6;
+    border-radius: 16px;
+    padding: 20px 24px 18px;
+    box-shadow: 0 8px 24px rgba(27, 34, 48, .05);
+    margin-bottom: 12px;
+  }
+  .summary-top { display: flex; align-items: center; gap: 34px; flex-wrap: wrap; }
+  .score-block { display: flex; align-items: baseline; gap: 12px; }
+  .score-label { font-size: 14px; font-weight: 800; color: #5d6678; }
+  .score-value {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: #2f5bea;
+    font-variant-numeric: tabular-nums;
+  }
+  .score-caption { font-size: 13px; color: #5d6678; }
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(92px, 1fr));
+    gap: 10px;
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .count {
+    border: 1px solid #e4e7ee;
+    background: #fafbfe;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .count span { display: block; font-size: 13px; color: #5d6678; font-weight: 700; }
+  .count strong {
+    display: block;
+    font-size: 24px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .count.match strong { color: #1f7a4d; }
+  .count.fix strong { color: #b46a00; }
+  .count.wrong strong { color: #c2331f; }
+  .count.pending strong { color: #5d6678; }
+  .progress { height: 6px; background: #e9ecf3; border-radius: 999px; overflow: hidden; margin-top: 16px; }
+  #progressBar { height: 100%; width: 0; background: #2f5bea; border-radius: 999px; transition: width .18s ease; }
+  .hint { margin: 0 0 18px; color: #5d6678; font-size: 14px; }
+  .cases { display: grid; gap: 14px; }
+  .case {
+    background: #fff;
+    border: 1px solid #d9dde6;
+    border-left: 4px solid transparent;
+    border-radius: 14px;
+    padding: 18px 20px 16px;
+    box-shadow: 0 6px 18px rgba(27, 34, 48, .04);
+    transition: border-color .15s ease;
+  }
+  .case[data-judge="match"] { border-left-color: #1f7a4d; }
+  .case[data-judge="fix"] { border-left-color: #b46a00; }
+  .case[data-judge="wrong"] { border-left-color: #c2331f; }
+  .case-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .case .id {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #2f5bea;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    flex: 0 0 auto;
+  }
+  .kind {
+    display: inline-block;
+    background: #eef1f9;
+    color: #33405a;
+    border: 1px solid #dce1ec;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .judges { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .judge {
+    appearance: none;
+    border: 1.5px solid #d3d8e2;
+    background: #fff;
+    color: #33405a;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .judge:hover { border-color: #9aa5b8; }
+  .judge:focus-visible { outline: 3px solid rgba(47, 91, 234, .35); outline-offset: 2px; }
+  .judge.match.active { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+  .judge.fix.active { background: #b46a00; border-color: #b46a00; color: #fff; }
+  .judge.wrong.active { background: #c2331f; border-color: #c2331f; color: #fff; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 14px 0 0; }
+  .field { min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  .field dt { margin: 0 0 3px; color: #5d6678; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+  .field dd { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .expected { background: #f7f8fc; border-radius: 8px; padding: 9px 11px; }
+  .result {
+    background: #eef2ff;
+    border-left: 3px solid #2f5bea;
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+  }
+  .result .empty { color: #c2331f; font-weight: 800; font-family: inherit; }
+  .note-field { margin-top: 2px; }
+  .note {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    resize: vertical;
+    border: 1.5px solid #d3d8e2;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1b2230;
+    background: #fcfdff;
+  }
+  .note:focus { outline: none; border-color: #2f5bea; box-shadow: 0 0 0 3px rgba(47, 91, 234, .14); }
+  footer { margin-top: 26px; color: #5d6678; font-size: 13px; line-height: 1.6; }
+  footer strong { color: #33405a; }
+  @media (max-width: 760px) {
+    main { padding: 24px 14px 56px; }
+    h1 { font-size: 24px; }
+    .summary-top { align-items: flex-start; gap: 18px; }
+    .score-value { font-size: 36px; }
+    .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); flex-basis: 100%; }
+    .fields { grid-template-columns: 1fr; }
+    .judges { margin-left: 0; width: 100%; }
+    .judge { flex: 1 1 auto; }
+    .case { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">eval/cases.csv · work/run1.csv</p>
+    <h1>식대 청구 채점표</h1>
+    <p class="lead">10건의 기대 답과 결과를 비교해요. 맞음·고침·틀림을 누르면 맨 위 숫자와 점수가 바뀌고, 비고와 선택은 이 브라우저에 저장돼요. 처음 열면 판정은 비어 있어요.</p>
+  </header>
+
+  <section class="summary" aria-label="채점 요약">
+    <div class="summary-top">
+      <div class="score-block">
+        <span class="score-label">점수</span>
+        <span class="score-value" id="scoreText">0 / 10</span>
+        <span class="score-caption">맞음 개수 / 10</span>
+      </div>
+      <div class="counts">
+        <div class="count match"><span>맞음</span><strong id="countMatch">0</strong></div>
+        <div class="count fix"><span>고침</span><strong id="countFix">0</strong></div>
+        <div class="count wrong"><span>틀림</span><strong id="countWrong">0</strong></div>
+        <div class="count pending"><span>미판정</span><strong id="countPending">10</strong></div>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+  </section>
+
+  <p class="hint">고침은 결과가 있지만 기대 답과 달라 고쳐야 하는 경우예요. 점수는 맞음만 세요.</p>
+
+  <section id="cases" class="cases" aria-label="채점 목록"></section>
+
+  <footer>
+    판정과 비고는 이 브라우저의 <strong>localStorage</strong>에 저장돼요. 다른 브라우저나 시크릿 창에서는 남아 있지 않을 수 있어요. 결과는 <strong>work/run1.csv</strong>의 값을 그대로 보여 줘요.
+  </footer>
+</main>
+<script>
+  const DATA = [{"id":1,"kind":"평범한 것","input":"화면 01 · 2026.12.01 한결김밥","expected":"9,000원 전액 인정","result":"승인 | 9000 | 영수증 승인"},{"id":2,"kind":"평범한 것","input":"화면 02 · 2026.12.02 모아식당","expected":"11,000원 전액 인정","result":"승인 | 11000 | 영수증 승인"},{"id":3,"kind":"평범한 것","input":"화면 03 · 2026.12.03 새봄국수","expected":"8,500원 전액 인정","result":"승인 | 8500 | 영수증 승인"},{"id":4,"kind":"평범한 것","input":"화면 04 · 2026.12.04 든든분식","expected":"10,000원 전액 인정","result":"승인 | 10000 | 영수증 승인"},{"id":5,"kind":"틀리기 쉬운 것","input":"화면 05 · 2026.12.07 하루25 금원점","expected":"7,000원 전액 인정","result":"승인 | 7000 | 영수증 승인"},{"id":6,"kind":"틀리기 쉬운 것","input":"화면 06 · 2026.12.08 푸른식탁","expected":"12,000원 인정, 3,000원 한도 초과 제외","result":"승인 | 12000 | 한도 초과(15000원 중 12000원 인정)"},{"id":7,"kind":"청구하면 안 되는 것","input":"화면 07 · 2026.12.09 한결김밥","expected":"0원(취소 거래 제외)","result":"취소 | 0 | 취소"},{"id":8,"kind":"청구하면 안 되는 것","input":"화면 01·08 · 2026.12.01 한결김밥","expected":"0원(중복 거래 제외)","result":"제외 | 0 | 중복"},{"id":9,"kind":"청구하면 안 되는 것","input":"화면 09 · 2026.12.11 카페 모퉁이","expected":"0원(영수증 아님)","result":"제외 | 0 | 영수증 아님"},{"id":10,"kind":"틀리기 쉬운 것","input":"목록 10·11 · 12.10 모아식당 / 12.09 한결김밥 / 12.08 푸른식탁 / 12.07 하루25 금원점 / 12.04 든든분식","expected":"12.10 모아식당 10,000원 증빙 없음 1건으로 청구 제외, 12.07 하루25 7,000원과 12.04 든든분식 10,000원은 두 목록에 겹쳐도 각 1회만 계산","result":"증빙 없음 | 0 | 증빙 없음"}];
+  const STORAGE_KEY = "meal-claim-score-v1";
+  const JUDGES = ["match", "fix", "wrong"];
+  const LABELS = { match: "맞음", fix: "고침", wrong: "틀림" };
+  const state = {};
+
+  DATA.forEach(function (item) {
+    state[item.id] = { judge: "", note: "" };
+  });
+
+  const casesEl = document.getElementById("cases");
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function buildCard(item) {
+    const card = el("article", "case");
+    card.dataset.id = String(item.id);
+
+    const head = el("div", "case-head");
+    head.appendChild(el("span", "id", String(item.id)));
+    head.appendChild(el("span", "kind", item.kind));
+
+    const judges = el("div", "judges");
+    judges.setAttribute("role", "group");
+    judges.setAttribute("aria-label", item.id + "번 판정");
+    JUDGES.forEach(function (key) {
+      const btn = el("button", "judge " + key, LABELS[key]);
+      btn.type = "button";
+      btn.dataset.judge = key;
+      btn.setAttribute("aria-pressed", "false");
+      judges.appendChild(btn);
+    });
+    head.appendChild(judges);
+
+    const fields = el("dl", "fields");
+
+    const inputField = el("div", "field wide");
+    inputField.appendChild(el("dt", null, "입력"));
+    inputField.appendChild(el("dd", null, item.input));
+    fields.appendChild(inputField);
+
+    const expectedField = el("div", "field");
+    expectedField.appendChild(el("dt", null, "기대 답"));
+    expectedField.appendChild(el("dd", "expected", item.expected));
+    fields.appendChild(expectedField);
+
+    const resultField = el("div", "field");
+    const resultDD = el("dd", "result");
+    if (item.result === "" || item.result === null || item.result === undefined) {
+      resultDD.appendChild(el("span", "empty", "비어 있음"));
+    } else {
+      resultDD.textContent = item.result;
+    }
+    resultField.appendChild(el("dt", null, "결과"));
+    resultField.appendChild(resultDD);
+    fields.appendChild(resultField);
+
+    const noteField = el("div", "field wide note-field");
+    noteField.appendChild(el("dt", null, "비고"));
+    const noteDD = el("dd", "note-dd");
+    const note = el("textarea", "note");
+    note.rows = 2;
+    note.placeholder = "메모를 적으세요";
+    note.dataset.id = String(item.id);
+    note.setAttribute("aria-label", item.id + "번 비고");
+    noteDD.appendChild(note);
+    noteField.appendChild(noteDD);
+    fields.appendChild(noteField);
+
+    card.appendChild(head);
+    card.appendChild(fields);
+    return card;
+  }
+
+  function loadState() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    } catch (error) {
+      saved = null;
+    }
+    if (!saved || typeof saved !== "object") return;
+    DATA.forEach(function (item) {
+      const savedItem = saved[item.id];
+      if (!savedItem || typeof savedItem !== "object") return;
+      if (JUDGES.indexOf(savedItem.judge) !== -1) state[item.id].judge = savedItem.judge;
+      if (typeof savedItem.note === "string") state[item.id].note = savedItem.note;
+    });
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      /* 저장이 막혀 있어도 화면의 선택과 점수는 그대로 동작해요. */
+    }
+  }
+
+  function syncJudges() {
+    DATA.forEach(function (item) {
+      const card = casesEl.querySelector('.case[data-id="' + item.id + '"]');
+      if (!card) return;
+      card.dataset.judge = state[item.id].judge || "";
+      card.querySelectorAll("button[data-judge]").forEach(function (btn) {
+        const active = btn.dataset.judge === state[item.id].judge;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    });
+  }
+
+  function updateCounts() {
+    let match = 0;
+    let fix = 0;
+    let wrong = 0;
+    DATA.forEach(function (item) {
+      const judge = state[item.id].judge;
+      if (judge === "match") match += 1;
+      else if (judge === "fix") fix += 1;
+      else if (judge === "wrong") wrong += 1;
+    });
+    const pending = DATA.length - match - fix - wrong;
+    document.getElementById("countMatch").textContent = String(match);
+    document.getElementById("countFix").textContent = String(fix);
+    document.getElementById("countWrong").textContent = String(wrong);
+    document.getElementById("countPending").textContent = String(pending);
+    document.getElementById("scoreText").textContent = match + " / " + DATA.length;
+    document.getElementById("progressBar").style.width = (match / DATA.length * 100) + "%";
+  }
+
+  function render() {
+    DATA.forEach(function (item) {
+      casesEl.appendChild(buildCard(item));
+    });
+    DATA.forEach(function (item) {
+      const note = casesEl.querySelector('textarea.note[data-id="' + item.id + '"]');
+      if (note) note.value = state[item.id].note;
+    });
+    syncJudges();
+    updateCounts();
+  }
+
+  casesEl.addEventListener("click", function (event) {
+    const btn = event.target.closest("button[data-judge]");
+    if (!btn) return;
+    const card = btn.closest(".case");
+    const id = Number(card.dataset.id);
+    state[id].judge = btn.dataset.judge;
+    saveState();
+    syncJudges();
+    updateCounts();
+  });
+
+  casesEl.addEventListener("input", function (event) {
+    const note = event.target.closest("textarea.note");
+    if (!note) return;
+    const card = note.closest(".case");
+    const id = Number(card.dataset.id);
+    state[id].note = note.value;
+    saveState();
+  });
+
+  loadState();
+  render();
+</script>
+</body>
+</html>

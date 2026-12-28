@@ -1,0 +1,9 @@
+github-publish/
+.env
+*.mp4
+*.mov
+.DS_Store
+inbox/
+.solar-work/
+.tmp-sqlite/
+.tmp-capture/
