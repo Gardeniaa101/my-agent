@@ -6,29 +6,30 @@
 <title>식대 청구서</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #222; padding: 20px; }
-  .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #eaf4fb; color: #1f2933; padding: 20px; }
+  .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
   .nowrap { white-space: nowrap; }
-  .header { background: #1a1a2e; color: #fff; padding: 20px 24px; }
-  .header h1 { font-size: 22px; font-weight: 600; }
-  .header .date { font-size: 13px; opacity: 0.7; margin-top: 4px; }
-  .status { padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
-  .status-badge { padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; color: @@STATUS_TEXT_COLOR@@; }
-  .status-missing { background: #fff3cd; }
-  .status-ready { background: #d4edda; }
-  .amount { font-size: 28px; font-weight: 700; }
-  .amount-label { font-size: 13px; color: #666; }
-  .section { padding: 16px 24px; border-bottom: 1px solid #eee; }
-  .section h2 { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: #444; }
-  .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px 16px; border-radius: 4px; font-size: 14px; color: #555; margin-bottom: 12px; }
-  .missing-note { background: #f8d7da; border-left: 4px solid #dc3545; padding: 12px 16px; border-radius: 4px; font-size: 14px; color: #721c24; margin-bottom: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { background: #f8f8f8; padding: 10px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #ddd; }
-  td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+  .status { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; background: #f7fafd; border-bottom: 1px solid #e3edf5; }
+  .status-label { font-size: 15px; color: #5b6b7a; margin-bottom: 6px; }
+  .status-badge { display: inline-block; padding: 10px 22px; border-radius: 16px; font-size: 30px; font-weight: 700; line-height: 1.25; color: @@STATUS_TEXT_COLOR@@; }
+  .status-missing { background: #fde7c9; }
+  .status-ready { background: #dff0d8; }
+  .amount { font-size: 34px; font-weight: 700; color: #1f2933; }
+  .amount-label { font-size: 15px; color: #5b6b7a; }
+  .header { background: #fff; color: #1f2933; padding: 20px 24px; }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .date { font-size: 14px; color: #5b6b7a; margin-top: 4px; }
+  .section { padding: 18px 24px; border-bottom: 1px solid #e3edf5; }
+  .section h2 { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #1f2933; }
+  .note { background: #f7fafd; border-left: 4px solid #2b8ae0; padding: 12px 16px; border-radius: 4px; font-size: 15px; color: #33414d; margin-bottom: 12px; }
+  .alert { background: #FEE500; border-left: 4px solid #d9a400; color: #3b2a00; }
+  table { width: 100%; border-collapse: collapse; font-size: 18px; }
+  th { background: #f2f7fb; padding: 12px; text-align: left; font-weight: 700; border-bottom: 2px solid #cfdde8; color: #1f2933; }
+  td { padding: 12px; border-bottom: 1px solid #e3edf5; color: #1f2933; }
   .amount-cell { text-align: right; font-weight: 600; }
-  .total-row { padding: 16px 24px; font-size: 16px; font-weight: 700; background: #f8f8f8; border-bottom: 1px solid #eee; }
-  .total-row .total-amount { font-size: 22px; color: #1a1a2e; }
-  .footer { padding: 16px 24px; font-size: 12px; color: #999; text-align: center; }
+  .total-row { padding: 18px 24px; font-size: 18px; font-weight: 700; background: #f7fafd; border-bottom: 1px solid #e3edf5; }
+  .total-row .total-amount { font-size: 24px; color: #1f2933; }
+  .footer { padding: 16px 24px; font-size: 13px; color: #6b7885; text-align: center; }
   .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
   .modal-overlay.active { display: flex; }
   .modal-content { max-width: 90vw; max-height: 90vh; }
@@ -43,14 +44,9 @@
 </head>
 <body>
 <div class="container">
-  <div class="header">
-    <h1>식대 청구서</h1>
-    <div class="date">작성일: @@CREATED_AT@@</div>
-  </div>
-
   <div class="status">
     <div>
-      <div class="amount-label">상태</div>
+      <div class="status-label">상태</div>
       <div class="status-badge @@STATUS_CLASS@@">@@STATUS@@</div>
     </div>
     <div style="text-align:right">
@@ -59,9 +55,14 @@
     </div>
   </div>
 
+  <div class="header">
+    <h1>식대 청구서</h1>
+    <div class="date">작성일: @@CREATED_AT@@</div>
+  </div>
+
   <div class="section">
     <h2>읽은 이미지 수</h2>
-    <div style="font-size:14px;color:#555">총 @@IMAGES_READ@@장의 이미지에서 정보를 읽었습니다.</div>
+    <div style="font-size:16px;color:#33414d">총 @@IMAGES_READ@@장의 이미지에서 정보를 읽었습니다.</div>
   </div>
 
   @@MISSING_RECEIPTS_HTML@@

@@ -448,7 +448,7 @@ END {
 # work/result.csv에서 필요한 정보 추출
 
 # 상태 결정
-# 미완성: 빠진 영수증(증빙 없음)이 1건 이상일 때
+# 제출 전 확인: 빠진 영수증(증빙 없음)이 1건 이상일 때
 # 제출 가능: 그 외. 결제 내역이 없으면 대조하지 않고 제출 가능
 
 HAS_EVIDENCE_NONE=$(awk -F, 'NR>1 && $4=="증빙 없음" { found=1 } END { exit !found }' work/result.csv && echo 1 || echo 0)
@@ -462,10 +462,10 @@ LIST_FILE_COUNT=$(awk -F, 'NR>1 && $4=="결제 내역" { seen[$2]=1 } END { n=0;
 EVIDENCE_NONE_COUNT=$(awk -F, 'NR>1 && $4=="증빙 없음" { count++ } END { print count+0 }' work/result.csv)
 
 # 상태 결정
-# 빠진 영수증이 1건 이상이면 미완성, 아니면 제출 가능
+# 빠진 영수증이 1건 이상이면 제출 전 확인, 아니면 제출 가능
 # 결제 내역이 없으면 대조하지 않으므로 제출 가능
 if [ "$EVIDENCE_NONE_COUNT" -gt 0 ]; then
-  STATUS="미완성"
+  STATUS="제출 전 확인"
 else
   STATUS="제출 가능"
 fi
@@ -523,17 +523,17 @@ TEMPLATE=$(cat "$BASE_DIR/template.html")
 # 상태 뱃지 클래스
 if [ "$STATUS" = "제출 가능" ]; then
   STATUS_CLASS="status-ready"
-elif [ "$STATUS" = "미완성" ]; then
+elif [ "$STATUS" = "제출 전 확인" ]; then
   STATUS_CLASS="status-missing"
 else
   STATUS_CLASS="status-missing"
 fi
 
-# 상태 텍스트 색상
+# 상태 텍스트 색상 (제출 가능=초록, 제출 전 확인=주황)
 if [ "$STATUS" = "제출 가능" ]; then
-  STATUS_TEXT_COLOR="#155724"
+  STATUS_TEXT_COLOR="#1E7A34"
 else
-  STATUS_TEXT_COLOR="#856404"
+  STATUS_TEXT_COLOR="#B45309"
 fi
 
 # 현재 시각 (PC 시각 그대로, TZ 없이)
@@ -640,13 +640,13 @@ done < work/result_full_final.csv
 # 결제 내역이 없으면 대조하지 않았다는 안내만 보여 줌
 if [ "$EVIDENCE_NONE_COUNT" -gt 0 ]; then
   MISSING_RECEIPTS_COUNT=$EVIDENCE_NONE_COUNT
-  MISSING_RECEIPTS_HTML="<div class=\"note\" style=\"background:#f8d7da;border-left-color:#dc3545;color:#721c24\">
+  MISSING_RECEIPTS_HTML="<div class=\"note alert\">
     <strong>영수증 ${MISSING_RECEIPTS_COUNT}장이 없어요.</strong><br>
     receipts 폴더에 아래 거래의 영수증을 올리고 다시 <strong>\"영수증 정리해 줘\"</strong>라고 해 주세요.<br>
     ${EVIDENCE_NONE_LIST}
   </div>"
 elif [ "$LIST_FILE_COUNT" -eq 0 ]; then
-  MISSING_RECEIPTS_HTML="<div style=\"color:#888;font-size:12px;margin:8px 0 12px\">결제 내역을 함께 올리면 빠진 영수증도 확인해 드려요.</div>"
+  MISSING_RECEIPTS_HTML="<div style=\"color:#5b6b7a;font-size:14px;margin:8px 0 12px\">결제 내역을 함께 올리면 빠진 영수증도 확인해 드려요.</div>"
 fi
 
 # ---- 템플릿 치환 ----
