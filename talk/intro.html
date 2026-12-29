@@ -3,307 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>발표 화면 1 — 영수증 캡처로 식대 청구서</title>
+<title>과제 소개: 식대 청구서 작성 도우미</title>
 <style>
   :root {
-    --ink: #1b2430;
-    --muted: #556170;
-    --line: #d8e0e8;
-    --soft: #f2f6fa;
-    --accent: #1f5f8b;
-    --accent-soft: #e8f1f8;
-    --green-soft: #eef7f0;
-    --green-ink: #1e5b34;
+    --ink: #1b2430; --muted: #556170; --line: #d8e0e8; --soft: #f2f6fa;
+    --accent: #1f5f8b; --accent-soft: #e8f1f8; --green-soft: #eef7f0; --green-ink: #1e5b34;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { height: 100%; margin: 0; }
   body {
-    margin: 0;
-    display: grid;
-    place-items: center;
-    background: #dfe6ec;
-    color: var(--ink);
+    overflow: hidden; background: #dfe6ec; color: var(--ink);
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
   }
+  /* 1280x720으로 그리고 화면 크기에 맞춰 통째로 늘리거나 줄인다. 가장 작은 글자는 24px */
   .stage {
-    container-type: size;
-    width: min(100vw, calc(100vh * 16 / 9));
-    aspect-ratio: 16 / 9;
-    padding: 24px 44px 18px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: #ffffff;
-    position: relative;
+    position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+    transform: translate(-50%, -50%) scale(var(--fit, 1));
+    background: #fff; overflow: hidden; font-size: 24px; line-height: 1.35; word-break: keep-all;
   }
   .stage::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 10px;
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 10px;
     background: linear-gradient(90deg, #1f5f8b 0%, #3d8bb8 55%, #8cc6dd 100%);
   }
-  .topbar {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    font-size: clamp(24px, 1.9cqw, 36px);
-    line-height: 1.3;
-  }
-  .eyebrow {
-    color: var(--muted);
-    letter-spacing: 0.02em;
-  }
-  .pill {
-    flex: 0 0 auto;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .hero {
-    flex: 0 0 auto;
-    margin-top: 6px;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(32px, 2.8cqw, 64px);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    word-break: keep-all;
-  }
-  .who {
-    margin: 6px 0 0;
-    font-size: clamp(24px, 1.9cqw, 36px);
-    line-height: 1.35;
-    color: #2b3644;
-    word-break: keep-all;
-  }
-  .who-label {
-    display: inline-block;
-    margin-right: 12px;
-    padding: 2px 12px;
-    border-radius: 8px;
-    background: var(--soft);
-    color: var(--accent);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .main {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 8px;
-  }
-  .section-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 20px;
-  }
-  .section-head h2 {
-    margin: 0;
-    font-size: clamp(24px, 2.1cqw, 44px);
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-  .hint {
-    color: var(--muted);
-    font-size: clamp(24px, 1.9cqw, 36px);
-    line-height: 1.3;
-    text-align: right;
-    word-break: keep-all;
-  }
-  .pains {
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .pain-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .pain-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-left: 8px solid #c9d7e2;
-    border-radius: 14px;
-    background: #f8fafc;
-  }
-  .pain-num {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #e4ebf1;
-    color: #3e5568;
-    font-size: clamp(24px, 1.9cqw, 36px);
-    font-weight: 700;
-    line-height: 1;
-  }
-  .pain-card p {
-    margin: 0;
-    font-size: clamp(24px, 1.95cqw, 40px);
-    line-height: 1.35;
-    word-break: keep-all;
-  }
-  .numbers {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 8px 16px 10px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: #ffffff;
-  }
-  table {
-    flex: 1 1 auto;
-    width: 100%;
-    min-height: 0;
-    border-collapse: separate;
-    border-spacing: 0;
-    table-layout: fixed;
-    font-size: clamp(24px, 1.9cqw, 40px);
-    line-height: 1.25;
-  }
-  th, td {
-    padding: 4px 10px;
-    text-align: left;
-    vertical-align: middle;
-    word-break: keep-all;
-    overflow-wrap: break-word;
-  }
-  thead th {
-    background: #edf2f7;
-    color: #33414f;
-    font-weight: 700;
-    border-top: 1px solid #cfd9e2;
-    border-bottom: 1px solid #cfd9e2;
-  }
-  tbody th {
-    background: #f7fafc;
-    color: var(--ink);
-    font-weight: 700;
-  }
-  tbody td {
-    background: #fbfdfe;
-  }
-  tbody tr + tr th,
-  tbody tr + tr td {
-    border-top: 1px solid #dde4ea;
-  }
-  td:last-child {
-    background: var(--green-soft);
-    color: var(--green-ink);
-    font-weight: 700;
-  }
-  .metric-sub {
-    display: inline;
-    margin-left: 4px;
-    color: var(--muted);
-    font-size: 1em;
-    font-weight: 500;
-  }
-  .arrow {
-    color: var(--accent);
-    font-weight: 700;
-  }
-  @media (max-aspect-ratio: 4/3) {
-    .stage { padding: 24px 28px 20px; }
-    .pain-card { padding: 14px 16px; gap: 10px; }
-    .pain-num { width: 34px; height: 34px; }
-  }
+  .slide { position: absolute; inset: 0; padding: 34px 48px 32px; display: flex; flex-direction: column; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 42px; line-height: 1.25; letter-spacing: -0.02em; }
+  .lead { margin-top: 6px; color: var(--muted); }
+  .body { flex: 1; min-height: 0; margin-top: 20px; }
+  b.mark { color: var(--accent); white-space: nowrap; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .topic { display: flex; flex-direction: column; gap: 14px; }
+  .topic section { flex: 1; padding: 14px 20px; border-left: 8px solid var(--accent); background: var(--soft); border-radius: 0 14px 14px 0; display: flex; flex-direction: column; justify-content: center; }
+  .topic h2 { font-size: 24px; color: var(--accent); }
+  .topic p { font-size: 26px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .stat { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; justify-content: center; }
+  .stat h2 { font-size: 24px; }
+  .stat strong { font-size: 34px; line-height: 1.45; color: var(--accent); letter-spacing: -0.03em; white-space: nowrap; }
+  .stat .from { font-size: 24px; color: var(--muted); }
+
 </style>
 </head>
 <body>
-  <main class="stage" aria-label="발표 화면 1">
-    <div class="topbar">
-      <span class="eyebrow">발표 화면 · 1 / 2</span>
-      <span class="pill">가상 상황</span>
+<main class="stage">
+
+  <section class="slide" aria-label="과제 소개">
+    <h1>영수증 캡처를 올리면 식대 청구서가 나온다</h1>
+    <p class="lead">식대 청구서 작성 도우미 (가상 상황)</p>
+    <div class="body split">
+      <div class="topic">
+        <section><h2>누가</h2><p>점심값을 먼저 결제하고 추후에 청구하는 교육생</p></section>
+        <section><h2>불편한 점</h2><p>영수증을 한 장씩 보며 옮겨 적고, 누락된 영수증은 직접 찾아야 한다. 예전에 쓰던 증빙 양식에는 금액 칸도 없었다</p></section>
+        <section><h2>해결</h2><p>드라이브에 캡처를 올리고 <b class="mark">"영수증 정리해 줘"</b> 한 문장이면 끝난다</p></section>
+      </div>
+      <div class="stats">
+        <div class="stat"><h2>청구서 작성 시간</h2><strong>1분 44초 → 1분</strong><p class="from">영수증 5장<br>목표 52초 이하 (절반)</p></div>
+        <div class="stat"><h2>직접 입력한 항목</h2><strong>5개 → 0개</strong><p class="from">금액만 적은 기준<br>목표 0개</p></div>
+        <div class="stat"><h2>처리 정확도</h2><strong>10건 중 10건</strong><p class="from">목표 9건 이상</p></div>
+        <div class="stat"><h2>문제 발견</h2><strong>100%</strong><p class="from">목표 100%<br>넣어 둔 문제 5가지</p></div>
+      </div>
     </div>
-
-    <header class="hero">
-      <h1>폰에서 영수증 캡처를 올리면, 식대 청구서가 나온다</h1>
-      <p class="who"><span class="who-label">누가</span>점심값을 먼저 결제하고 월말에 청구하는 교육생(가상 상황)</p>
-    </header>
-
-    <div class="main">
-      <section class="pains" aria-labelledby="pain-title">
-        <div class="section-head">
-          <h2 id="pain-title">불편한 점</h2>
-          <span class="hint">두 가지가 겹칩니다</span>
-        </div>
-        <div class="pain-grid">
-          <div class="pain-card">
-            <span class="pain-num">1</span>
-            <p>영수증을 한 장씩 보며 표에 옮겨 적는다</p>
-          </div>
-          <div class="pain-card">
-            <span class="pain-num">2</span>
-            <p>빠진 영수증을 눈으로 찾아야 한다</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="numbers" aria-labelledby="numbers-title">
-        <div class="section-head">
-          <h2 id="numbers-title">바뀌는 숫자</h2>
-          <span class="hint">지금 → 측정값 / 목표</span>
-        </div>
-        <table>
-          <colgroup>
-            <col style="width: 21%">
-            <col style="width: 51%">
-            <col style="width: 28%">
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">지표</th>
-              <th scope="col">지금 → 측정값</th>
-              <th scope="col">목표</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">청구서 작성 시간<span class="metric-sub">, 영수증 5장</span></th>
-              <td>직접 1분 44초<span class="metric-sub">(금액만 기록)</span><br><span class="arrow">→</span> Solar 1분<span class="metric-sub">(합계와 이미지 포함)</span></td>
-              <td>직접 작성의 절반 이하</td>
-            </tr>
-            <tr>
-              <th scope="row">직접 입력한 항목</th>
-              <td>직접 5개(금액만) → Solar 0개</td>
-              <td>0개</td>
-            </tr>
-            <tr>
-              <th scope="row">처리 정확도</th>
-              <td>10건 중 10건</td>
-              <td>10건 중 9건 이상</td>
-            </tr>
-            <tr>
-              <th scope="row">문제 발견</th>
-              <td>5건 중 5건</td>
-              <td>5건 중 5건</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    </div>
-  </main>
+  </section>
+</main>
+<script>
+  function fit() {
+    document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1280, innerHeight / 720));
+  }
+  addEventListener('resize', fit);
+  fit();
+</script>
 </body>
 </html>
