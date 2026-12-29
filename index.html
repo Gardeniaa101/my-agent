@@ -199,7 +199,7 @@
 <main>
   <header>
     <h1>식대 청구서 작성 도우미 현황판</h1>
-    <p class="lead">다섯 항목으로 과제와 진행 상황을 정리했어요.</p>
+    <p class="lead">여섯 항목으로 과제와 진행 상황을 정리했어요.</p>
   </header>
 
   <div class="layout">
@@ -209,6 +209,7 @@
       <button type="button" role="tab" id="tab-roadmap" data-target="roadmap" aria-controls="roadmap" aria-selected="false" tabindex="-1">3. 로드맵</button>
       <button type="button" role="tab" id="tab-blocked" data-target="blocked" aria-controls="blocked" aria-selected="false" tabindex="-1">4. 막힌 것과 도움이 필요한 것</button>
       <button type="button" role="tab" id="tab-links" data-target="links" aria-controls="links" aria-selected="false" tabindex="-1">5. 결과물 링크</button>
+      <button type="button" role="tab" id="tab-retro" data-target="retro" aria-controls="retro" aria-selected="false" tabindex="-1">6. 일주일 회고</button>
     </nav>
 
     <div class="panels">
@@ -305,11 +306,11 @@
               <th scope="row" class="num">Day 6</th>
               <td>발표</td>
               <td>발표와 질문 대응이 끝났는지 확인해요</td>
-              <td class="status-planned">예정</td>
+              <td class="status-done">완료</td>
             </tr>
           </tbody>
         </table>
-        <p class="note">Day 2는 완료, Day 3은 완료, Day 4는 완료, Day 5는 완료, Day 6은 예정이에요.</p>
+        <p class="note">Day 2는 완료, Day 3은 완료, Day 4는 완료, Day 5는 완료, Day 6은 완료예요.</p>
       </section>
 
       <section id="blocked" class="panel" role="tabpanel" aria-labelledby="tab-blocked" tabindex="0" hidden>
@@ -345,6 +346,13 @@
           <li><a href="eval/score.html">eval/score.html</a> — 10건 채점표</li>
           <li><a href="agents-plan.md">agents-plan.md</a> — 여섯 담당과 자동 추출 도구의 일과 순서, 규칙이 담긴 계획표예요.</li>
         </ul>
+      </section>
+
+      <section id="retro" class="panel" role="tabpanel" aria-labelledby="tab-retro" tabindex="0" hidden>
+        <h2>6. 일주일 회고</h2>
+        <p>처음 계획과 결과의 차이: 청구서 작성 시간을 절반 이하로 줄일 계획이었고, 1분 44초에서 1분으로 42% 줄였다</p>
+        <p>남은 한계: 매번 프롬프트를 입력해야 하고, 완성 시간이 매번 다르다</p>
+        <p>2주차에 가져갈 것: 만들기 전에, 어떤 문제를 줄일지부터 정의하기</p>
       </section>
     </div>
   </div>
