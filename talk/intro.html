@@ -44,20 +44,36 @@
   .stat .from { font-size: 24px; color: var(--muted); }
 
 
-  /* 대화방 느낌: 하늘색 배경, 흰 말풍선과 노란 말풍선 */
-  :root { --ink: #191919; --muted: #4a4f55; --accent: #191919; --talk: #fee500; }
-  .stage { background: #bacee0; }
-  .stage::before { height: 0; }
-  .lead { color: #333d47; }
-  .topic section { position: relative; border-left: 0; background: #fff; border-radius: 20px; padding: 14px 24px; }
-  .topic section:last-child { background: var(--talk); }
-  .topic h2 { color: #4a4f55; }
-  .topic section:last-child h2 { color: #191919; }
-  .topic section::before { content: ""; position: absolute; top: 18px; left: -12px; border: solid transparent; border-width: 0 14px 16px 0; border-right-color: #fff; }
-  .topic section:last-child::before { content: ""; position: absolute; top: 18px; right: -12px; border: solid transparent; border-width: 0 0 16px 14px; border-left-color: var(--talk); }
-  .topic section:last-child::before { left: auto; }
-  .stat { border: 0; border-radius: 20px; background: #fff; }
-  .stat strong { align-self: flex-start; background: linear-gradient(transparent 58%, var(--talk) 58%); }
+  /* 전문적인 그라데이션: 은은한 배경 그라데이션과 푸른 카드 */
+  .stage {
+    background:
+      radial-gradient(120% 80% at 88% -10%, rgba(140, 198, 221, 0.5), transparent 60%),
+      linear-gradient(160deg, #e8f1f9 0%, #f8fbfd 48%, #e3eaf1 100%);
+  }
+  .stage::before { height: 10px; background: linear-gradient(90deg, #1f5f8b 0%, #3d8bb8 55%, #8cc6dd 100%); }
+  .lead { color: #46536a; }
+  .topic section {
+    background: linear-gradient(180deg, #ffffff, #f3f8fc);
+    border: 1px solid #dbe6ee;
+    border-left: 8px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+    box-shadow: 0 8px 22px rgba(31, 95, 139, 0.08);
+  }
+  .topic section:last-child {
+    background: linear-gradient(135deg, #1f5f8b 0%, #3d8bb8 60%, #5aa6c9 100%);
+    border-color: transparent;
+  }
+  .topic h2 { color: #1f5f8b; }
+  .topic section:last-child h2 { color: #ffffff; }
+  .topic section:last-child p { color: #e4eff6; }
+  .topic section:last-child b.mark { color: #dcebf5; }
+  .topic section::before, .topic section:last-child::before { content: none; }
+  .stat {
+    background: linear-gradient(180deg, #ffffff, #f1f7fb);
+    border: 1px solid #dbe6ee;
+    box-shadow: 0 8px 22px rgba(31, 95, 139, 0.07);
+  }
+  .stat strong { background: linear-gradient(transparent 56%, #bcd8e8 56%); }
 </style>
 </head>
 <body>

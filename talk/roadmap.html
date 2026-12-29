@@ -50,19 +50,47 @@
   .when { padding: 10px 20px; border-top: 6px solid var(--accent); display: flex; flex-direction: column; }
   .when h3 { font-size: 26px; color: var(--accent); }
 
-  /* 대화방 느낌: 하늘색 배경, 흰 말풍선과 노란 말풍선 */
-  :root { --ink: #191919; --muted: #4a4f55; --accent: #191919; --talk: #fee500; }
-  .stage { background: #bacee0; }
-  .stage::before { height: 0; }
-  .lead { color: #333d47; }
-  .box { position: relative; border: 0; border-radius: 20px; background: #fff; }
-  .score { background: var(--talk); color: #191919; border-radius: 20px; }
-  .kinds em { background: linear-gradient(transparent 55%, var(--talk) 55%); }
-  .change .new { background: var(--talk); }
-  .change .box::before { content: ""; position: absolute; top: 18px; left: -12px; border: solid transparent; border-width: 0 14px 16px 0; border-right-color: #fff; }
-  .change .box.new::before { content: ""; position: absolute; top: 18px; right: -12px; border: solid transparent; border-width: 0 0 16px 14px; border-left-color: var(--talk); }
-  .change .box.new::before { left: auto; }
-  .when h3 { align-self: flex-start; margin-bottom: 4px; padding: 0 16px; border-radius: 999px; background: #dfe8f0; }
+  /* 전문적인 그라데이션: 카드마다 은은한 그라데이션과 푸른 포인트 */
+  .stage {
+    background:
+      radial-gradient(120% 80% at 88% -10%, rgba(140, 198, 221, 0.5), transparent 60%),
+      linear-gradient(160deg, #e8f1f9 0%, #f8fbfd 48%, #e3eaf1 100%);
+  }
+  .stage::before { height: 10px; background: linear-gradient(90deg, #1f5f8b 0%, #3d8bb8 55%, #8cc6dd 100%); }
+  .lead { color: #46536a; }
+  .box {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff, #f3f8fc);
+    border: 1px solid #dbe6ee;
+    box-shadow: 0 8px 22px rgba(31, 95, 139, 0.08);
+  }
+  .score {
+    background: linear-gradient(135deg, #1f5f8b 0%, #3d8bb8 60%, #5aa6c9 100%);
+    border: 0;
+    box-shadow: 0 12px 28px rgba(31, 95, 139, 0.24);
+  }
+  .kinds { background: linear-gradient(180deg, #ffffff, #f3f8fc); }
+  .kinds em { background: linear-gradient(transparent 55%, #d3e4ee 55%); }
+  .change .new {
+    background: linear-gradient(180deg, #ffffff, #eef6fb);
+    border-color: #b9d4e6;
+  }
+  .change .new b { color: #1f5f8b; }
+  .change .box::before, .change .box.new::before { content: none; }
+  .when {
+    background: linear-gradient(180deg, #ffffff, #f3f8fc);
+    border: 1px solid #dbe6ee;
+    border-top: 6px solid var(--accent);
+    box-shadow: 0 8px 22px rgba(31, 95, 139, 0.08);
+  }
+  .when h3 {
+    align-self: flex-start;
+    margin-bottom: 4px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e8f1f8, #d7e6ef);
+    color: #1f5f8b;
+  }
 </style>
 </head>
 <body>
